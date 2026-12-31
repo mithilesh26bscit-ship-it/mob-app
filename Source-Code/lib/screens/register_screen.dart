@@ -1,6 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+enum UserRole {
+  individual('Individual', Icons.person_outline),
+  familyCoordinator('Family Coordinator', Icons.family_restroom_outlined),
+  community('Community', Icons.groups_outlined),
+  organizationAdmin(
+    'Organization Administration',
+    Icons.admin_panel_settings_outlined,
+  );
+
+  const UserRole(this.label, this.icon);
+
+  final String label;
+  final IconData icon;
+}
+
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key, this.onRegisterSuccess});
 
@@ -14,6 +29,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   static const _savedEmailKey = 'auth_saved_email';
   static const _savedNameKey = 'auth_saved_name';
   static const _savedMobileKey = 'auth_saved_mobile';
+  static const _savedRoleKey = 'auth_saved_role';
 
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
@@ -22,6 +38,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
+  UserRole _selectedRole = UserRole.individual;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isSubmitting = false;
@@ -35,6 +52,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     await prefs.setString(_savedNameKey, _fullNameController.text.trim());
     await prefs.setString(_savedEmailKey, _emailController.text.trim());
     await prefs.setString(_savedMobileKey, _mobileController.text.trim());
+    await prefs.setString(_savedRoleKey, _selectedRole.label);
 
     await Future<void>.delayed(const Duration(milliseconds: 500));
 
@@ -44,7 +62,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Account created for ${_fullNameController.text.trim()}',
+          'Account created for ${_fullNameController.text.trim()} (${_selectedRole.label})',
         ),
         behavior: SnackBarBehavior.floating,
       ),
@@ -216,6 +234,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               border: OutlineInputBorder(),
                             ),
                             validator: _validateMobile,
+                          ),
+                          const SizedBox(height: 16),
+                          DropdownButtonFormField<UserRole>(
+                            initialValue: _selectedRole,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Role',
+                              prefixIcon: Icon(Icons.badge_outlined),
+                              border: OutlineInputBorder(),
+                            ),
+                            items: UserRole.values
+                                .map(
+                                  (role) => DropdownMenuItem<UserRole>(
+                                    value: role,
+                                    child: Row(
+                                      children: [
+                                        Icon(role.icon, size: 20),
+                                        const SizedBox(width: 10),
+                                        Flexible(
+                                          child: Text(
+                                            role.label,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() => _selectedRole = value);
+                              }
+                            },
+                            validator: (value) =>
+                                value == null ? 'Please select a role' : null,
                           ),
                           const SizedBox(height: 16),
                           TextFormField(
