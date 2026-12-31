@@ -6,6 +6,7 @@ import 'communication_tree_screen.dart';
 import 'contacts_screen.dart';
 import 'emergency_card_screen.dart';
 import 'family_network_screen.dart';
+import 'message_templates_screen.dart';
 import 'smart_relay_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -717,6 +718,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.dashboard_outlined),
                         label: const Text('Communication Status Dashboard'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const MessageTemplatesScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.message_outlined),
+                        label: const Text('Emergency Message Templates'),
                       ),
                     ],
                   ),
