@@ -5,6 +5,7 @@ import 'communication_status_screen.dart';
 import 'communication_tree_screen.dart';
 import 'contacts_screen.dart';
 import 'emergency_activation_screen.dart';
+import 'emergency_broadcast_screen.dart';
 import 'emergency_card_screen.dart';
 import 'family_network_screen.dart';
 import 'message_templates_screen.dart';
@@ -734,6 +735,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.message_outlined),
                         label: const Text('Emergency Message Templates'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const EmergencyBroadcastScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.campaign_outlined),
+                        label: const Text('Emergency Broadcast'),
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
