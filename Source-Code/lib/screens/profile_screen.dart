@@ -24,6 +24,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static const _emergencyRelationKey = 'profile_emergency_relation';
   static const _bloodGroupKey = 'profile_blood_group';
   static const _medicalNotesKey = 'profile_medical_notes';
+  static const _preferredChannelsKey = 'profile_preferred_channels';
+  static const _availabilityKey = 'profile_availability';
+  static const _availabilityNoteKey = 'profile_availability_note';
+
+  static const _channelOptions = <({String id, String label, IconData icon})>[
+    (id: 'call', label: 'Phone Call', icon: Icons.call_outlined),
+    (id: 'sms', label: 'SMS', icon: Icons.sms_outlined),
+    (id: 'email', label: 'Email', icon: Icons.email_outlined),
+    (id: 'whatsapp', label: 'WhatsApp', icon: Icons.chat_outlined),
+    (id: 'app', label: 'In-App Alert', icon: Icons.notifications_outlined),
+  ];
+
+  static const _availabilityOptions = <String>[
+    'Available 24/7',
+    'Daytime (8 AM – 8 PM)',
+    'Work Hours (9 AM – 5 PM)',
+    'Evenings & Weekends',
+    'Emergencies Only',
+  ];
 
   static const _avatarOptions = <({IconData icon, Color color, String label})>[
     (icon: Icons.person, color: Color(0xFF177B86), label: 'Teal'),
@@ -54,10 +73,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _emergencyPhoneController = TextEditingController();
   final _emergencyRelationController = TextEditingController();
   final _medicalNotesController = TextEditingController();
+  final _availabilityNoteController = TextEditingController();
 
   String _role = 'Individual';
   int _avatarIndex = 0;
   String? _bloodGroup;
+  Set<String> _preferredChannels = {'call', 'sms'};
+  String _availability = 'Available 24/7';
   bool _isLoading = true;
   bool _isSaving = false;
 
@@ -85,6 +107,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           prefs.getString(_emergencyRelationKey) ?? '';
       _bloodGroup = prefs.getString(_bloodGroupKey);
       _medicalNotesController.text = prefs.getString(_medicalNotesKey) ?? '';
+      final savedChannels = prefs.getStringList(_preferredChannelsKey);
+      if (savedChannels != null && savedChannels.isNotEmpty) {
+        _preferredChannels = savedChannels.toSet();
+      }
+      _availability =
+          prefs.getString(_availabilityKey) ?? _availabilityOptions.first;
+      _availabilityNoteController.text =
+          prefs.getString(_availabilityNoteKey) ?? '';
       _isLoading = false;
     });
   }
@@ -118,6 +148,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await prefs.setString(
       _medicalNotesKey,
       _medicalNotesController.text.trim(),
+    );
+    await prefs.setStringList(
+      _preferredChannelsKey,
+      _preferredChannels.toList(),
+    );
+    await prefs.setString(_availabilityKey, _availability);
+    await prefs.setString(
+      _availabilityNoteKey,
+      _availabilityNoteController.text.trim(),
     );
 
     if (!mounted) return;
@@ -230,6 +269,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _emergencyPhoneController.dispose();
     _emergencyRelationController.dispose();
     _medicalNotesController.dispose();
+    _availabilityNoteController.dispose();
     super.dispose();
   }
 
@@ -466,6 +506,102 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       'Optional notes for emergency responders',
                                   prefixIcon:
                                       Icon(Icons.medical_information_outlined),
+                                  border: OutlineInputBorder(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Contact Availability Card
+                      Card(
+                        color: colorScheme.surfaceContainerLow,
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.schedule_outlined,
+                                    color: colorScheme.primary,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Contact Availability',
+                                    style:
+                                        theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'Preferred Communication Channels',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: _channelOptions.map((channel) {
+                                  final selected =
+                                      _preferredChannels.contains(channel.id);
+                                  return FilterChip(
+                                    avatar: Icon(channel.icon, size: 16),
+                                    label: Text(channel.label),
+                                    selected: selected,
+                                    onSelected: (isSelected) {
+                                      setState(() {
+                                        if (isSelected) {
+                                          _preferredChannels.add(channel.id);
+                                        } else {
+                                          _preferredChannels.remove(channel.id);
+                                        }
+                                      });
+                                    },
+                                  );
+                                }).toList(),
+                              ),
+                              const SizedBox(height: 16),
+                              DropdownButtonFormField<String>(
+                                initialValue: _availability,
+                                isExpanded: true,
+                                decoration: const InputDecoration(
+                                  labelText: 'General Availability',
+                                  prefixIcon: Icon(Icons.access_time_outlined),
+                                  border: OutlineInputBorder(),
+                                ),
+                                items: _availabilityOptions
+                                    .map(
+                                      (option) => DropdownMenuItem<String>(
+                                        value: option,
+                                        child: Text(option),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (value) {
+                                  if (value != null) {
+                                    setState(() => _availability = value);
+                                  }
+                                },
+                              ),
+                              const SizedBox(height: 16),
+                              TextFormField(
+                                controller: _availabilityNoteController,
+                                maxLines: 2,
+                                textInputAction: TextInputAction.done,
+                                decoration: const InputDecoration(
+                                  labelText: 'Availability Note (Optional)',
+                                  hintText:
+                                      'e.g., Text preferred during meetings',
+                                  prefixIcon: Icon(Icons.note_outlined),
                                   border: OutlineInputBorder(),
                                 ),
                               ),
