@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'backup_paths_screen.dart';
 import 'bottleneck_detection_screen.dart';
 import 'communication_status_screen.dart';
 import 'communication_tree_screen.dart';
@@ -782,6 +783,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.troubleshoot_outlined),
                         label: const Text('Bottleneck Detection'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const BackupPathsScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.add_road_outlined),
+                        label: const Text('Backup Communication Paths'),
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
