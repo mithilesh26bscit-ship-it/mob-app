@@ -61,6 +61,10 @@ class _EmergencyBroadcastScreenState extends State<EmergencyBroadcastScreen> {
 
   final _formKey = GlobalKey<FormState>();
   final _messageController = TextEditingController();
+  final _locationController = TextEditingController();
+  final _incidentController = TextEditingController();
+  final _instructionsController = TextEditingController();
+  final _safetyUpdateController = TextEditingController();
 
   String _role = 'Individual';
   Set<String> _selectedGroups = {'Family'};
@@ -152,9 +156,40 @@ class _EmergencyBroadcastScreenState extends State<EmergencyBroadcastScreen> {
     );
   }
 
+  void _composeCustomMessage() {
+    final sections = <String>[];
+    final location = _locationController.text.trim();
+    final incident = _incidentController.text.trim();
+    final instructions = _instructionsController.text.trim();
+    final safety = _safetyUpdateController.text.trim();
+
+    if (incident.isNotEmpty) sections.add('INCIDENT: $incident');
+    if (location.isNotEmpty) sections.add('LOCATION: $location');
+    if (instructions.isNotEmpty) sections.add('INSTRUCTIONS: $instructions');
+    if (safety.isNotEmpty) sections.add('SAFETY UPDATE: $safety');
+
+    if (sections.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Fill in at least one customization field first'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _messageController.text = sections.join('\n');
+    });
+  }
+
   @override
   void dispose() {
     _messageController.dispose();
+    _locationController.dispose();
+    _incidentController.dispose();
+    _instructionsController.dispose();
+    _safetyUpdateController.dispose();
     super.dispose();
   }
 
@@ -248,6 +283,68 @@ class _EmergencyBroadcastScreenState extends State<EmergencyBroadcastScreen> {
                               }).toList(),
                             ),
                             const SizedBox(height: 16),
+                            Text(
+                              'Customize Message Details',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            TextFormField(
+                              controller: _locationController,
+                              enabled: _isAuthorized,
+                              decoration: const InputDecoration(
+                                labelText: 'Location Details',
+                                hintText: 'e.g., Block A, 2nd Floor / Landmark',
+                                prefixIcon: Icon(Icons.location_on_outlined),
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            TextFormField(
+                              controller: _incidentController,
+                              enabled: _isAuthorized,
+                              decoration: const InputDecoration(
+                                labelText: 'Incident Description',
+                                hintText: 'e.g., Heavy flooding near main gate',
+                                prefixIcon: Icon(Icons.report_problem_outlined),
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            TextFormField(
+                              controller: _instructionsController,
+                              enabled: _isAuthorized,
+                              decoration: const InputDecoration(
+                                labelText: 'Instructions',
+                                hintText: 'e.g., Move to upper floor and stay calm',
+                                prefixIcon: Icon(Icons.checklist_outlined),
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            TextFormField(
+                              controller: _safetyUpdateController,
+                              enabled: _isAuthorized,
+                              decoration: const InputDecoration(
+                                labelText: 'Safety Updates',
+                                hintText: 'e.g., Power is off; backup team en route',
+                                prefixIcon: Icon(Icons.verified_user_outlined),
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: OutlinedButton.icon(
+                                onPressed: _isAuthorized
+                                    ? _composeCustomMessage
+                                    : null,
+                                icon: const Icon(Icons.auto_fix_high_outlined),
+                                label: const Text('Build Message'),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
                             TextFormField(
                               controller: _messageController,
                               enabled: _isAuthorized,
