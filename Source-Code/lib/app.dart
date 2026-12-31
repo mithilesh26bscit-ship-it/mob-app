@@ -5,6 +5,7 @@ import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/profile_screen.dart';
 import 'theme/app_theme.dart';
 
 class RainWaterApp extends StatefulWidget {
@@ -26,6 +27,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
       const CalculatorScreen(),
       const HistoryScreen(),
       const GuideScreen(),
+      const ProfileScreen(),
     ];
 
     return MaterialApp(
@@ -45,6 +47,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
                   NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
                   NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
                   NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
+                  NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
                 ],
               ),
             )
