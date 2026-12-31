@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'communication_status_screen.dart';
 import 'communication_tree_screen.dart';
 import 'contacts_screen.dart';
+import 'emergency_activation_screen.dart';
 import 'emergency_card_screen.dart';
 import 'family_network_screen.dart';
 import 'message_templates_screen.dart';
@@ -733,6 +734,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.message_outlined),
                         label: const Text('Emergency Message Templates'),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  const EmergencyActivationScreen(),
+                            ),
+                          );
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: colorScheme.error,
+                          foregroundColor: colorScheme.onError,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.emergency_share_outlined),
+                        label: const Text('One-Tap Emergency Activation'),
                       ),
                     ],
                   ),
