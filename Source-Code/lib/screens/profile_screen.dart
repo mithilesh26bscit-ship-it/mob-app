@@ -5,6 +5,7 @@ import 'backup_paths_screen.dart';
 import 'bottleneck_detection_screen.dart';
 import 'communication_drill_screen.dart';
 import 'communication_status_screen.dart';
+import 'community_coordination_screen.dart';
 import 'communication_tree_screen.dart';
 import 'contacts_screen.dart';
 import 'emergency_activation_screen.dart';
@@ -895,6 +896,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.school_outlined),
                         label: const Text('Communication Training Academy'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  const CommunityCoordinationScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.hub_outlined),
+                        label: const Text('Community Coordination Hub'),
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
