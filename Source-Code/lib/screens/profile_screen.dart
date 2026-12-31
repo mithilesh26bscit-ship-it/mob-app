@@ -5,6 +5,7 @@ import 'communication_tree_screen.dart';
 import 'contacts_screen.dart';
 import 'emergency_card_screen.dart';
 import 'family_network_screen.dart';
+import 'smart_relay_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -685,6 +686,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.family_restroom_outlined),
                         label: const Text('Family Network'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const SmartRelayScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.sync_alt_outlined),
+                        label: const Text('Smart Contact Relay'),
                       ),
                     ],
                   ),
