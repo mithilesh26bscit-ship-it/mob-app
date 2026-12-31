@@ -16,6 +16,7 @@ import 'message_templates_screen.dart';
 import 'readiness_checklist_screen.dart';
 import 'readiness_score_screen.dart';
 import 'smart_relay_screen.dart';
+import 'unreachable_simulator_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -846,6 +847,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.checklist_outlined),
                         label: const Text('Emergency Readiness Checklist'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  const UnreachableSimulatorScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.signal_wifi_off_outlined),
+                        label: const Text('Unreachable Contact Simulator'),
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
