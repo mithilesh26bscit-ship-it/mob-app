@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +21,17 @@ class _CommunicationDrillScreenState extends State<CommunicationDrillScreen> {
     'Medical Emergency Drill',
     'Flood Evacuation Drill',
     'Missing Member Drill',
+    'Power Outage Check-In Drill',
+    'Earthquake Safety Drill',
+    'Fire Evacuation Drill',
+  ];
+
+  static const _challenges = <String>[
+    'Tier 1 contact is unreachable — activate backup path immediately.',
+    'Cellular signal is weak — switch to SMS fallback channel.',
+    'Coordinator is offline — escalate directly to Tier 2.',
+    'High background noise — require written confirmation.',
+    'Multiple contacts delayed — start Smart Contact Relay timer.',
   ];
 
   static const _drillSteps = <String>[
@@ -31,6 +43,8 @@ class _CommunicationDrillScreenState extends State<CommunicationDrillScreen> {
   ];
 
   String _selectedScenario = _scenarios.first;
+  String? _activeChallenge;
+  final _random = Random();
   late List<bool> _completedSteps;
   int _elapsedSeconds = 0;
   int _totalDrillsCompleted = 0;
@@ -50,6 +64,13 @@ class _CommunicationDrillScreenState extends State<CommunicationDrillScreen> {
     if (!mounted) return;
     setState(() {
       _totalDrillsCompleted = prefs.getInt(_completedCountKey) ?? 0;
+    });
+  }
+
+  void _pickRandomScenario() {
+    setState(() {
+      _selectedScenario = _scenarios[_random.nextInt(_scenarios.length)];
+      _activeChallenge = _challenges[_random.nextInt(_challenges.length)];
     });
   }
 
@@ -159,11 +180,21 @@ class _CommunicationDrillScreenState extends State<CommunicationDrillScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
-              'Choose Drill Scenario',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+            Row(
+              children: [
+                Text(
+                  'Choose Drill Scenario',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: _isRunning ? null : _pickRandomScenario,
+                  icon: const Icon(Icons.shuffle, size: 18),
+                  label: const Text('Randomize'),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -179,6 +210,34 @@ class _CommunicationDrillScreenState extends State<CommunicationDrillScreen> {
                 );
               }).toList(),
             ),
+            if (_activeChallenge != null) ...[
+              const SizedBox(height: 12),
+              Card(
+                color: colorScheme.errorContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.bolt_outlined,
+                        color: colorScheme.onErrorContainer,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Unexpected Challenge: $_activeChallenge',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onErrorContainer,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Card(
               color: colorScheme.surfaceContainerLow,
