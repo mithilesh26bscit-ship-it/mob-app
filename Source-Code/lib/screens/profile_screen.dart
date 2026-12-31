@@ -13,6 +13,7 @@ import 'emergency_card_screen.dart';
 import 'escalation_rules_screen.dart';
 import 'family_network_screen.dart';
 import 'message_templates_screen.dart';
+import 'readiness_score_screen.dart';
 import 'smart_relay_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -814,6 +815,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.science_outlined),
                         label: const Text('Communication Drill Practice'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const ReadinessScoreScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.shield_outlined),
+                        label: const Text('Family Readiness Score'),
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
