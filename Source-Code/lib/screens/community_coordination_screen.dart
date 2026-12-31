@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'community_tree_screen.dart';
+import 'school_network_screen.dart';
 
 enum AlertPriority {
   critical('Critical', Color(0xFFC62828), Icons.priority_high),
@@ -159,6 +160,21 @@ class _CommunityCoordinationScreenState
               ),
               icon: const Icon(Icons.groups_outlined),
               label: const Text('Manage Community Household Tree'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SchoolNetworkScreen(),
+                  ),
+                );
+              },
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              icon: const Icon(Icons.school_outlined),
+              label: const Text('School Emergency Network'),
             ),
             const SizedBox(height: 16),
             Text(
