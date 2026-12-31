@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'communication_status_screen.dart';
 import 'communication_tree_screen.dart';
 import 'contacts_screen.dart';
 import 'emergency_card_screen.dart';
@@ -701,6 +702,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.sync_alt_outlined),
                         label: const Text('Smart Contact Relay'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const CommunicationStatusScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.dashboard_outlined),
+                        label: const Text('Communication Status Dashboard'),
                       ),
                     ],
                   ),
