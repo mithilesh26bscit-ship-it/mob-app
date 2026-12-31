@@ -17,6 +17,7 @@ import 'message_templates_screen.dart';
 import 'readiness_checklist_screen.dart';
 import 'readiness_score_screen.dart';
 import 'smart_relay_screen.dart';
+import 'training_academy_screen.dart';
 import 'unreachable_simulator_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -879,6 +880,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.quiz_outlined),
                         label: const Text('Emergency Knowledge Quiz'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const TrainingAcademyScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.school_outlined),
+                        label: const Text('Communication Training Academy'),
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
