@@ -9,7 +9,7 @@ import 'communication_tree_screen.dart';
 enum RelayStatus {
   pending('Pending', Icons.hourglass_empty),
   active('Contacting Now', Icons.ring_volume_outlined),
-  confirmed('Confirmed', Icons.check_circle_outline),
+  confirmed('Confirmed (Received & Understood)', Icons.check_circle_outline),
   unreachable('Unreachable — Relayed', Icons.forward_to_inbox_outlined);
 
   const RelayStatus(this.label, this.icon);
@@ -131,18 +131,65 @@ class _SmartRelayScreenState extends State<SmartRelayScreen> {
 
   void _confirmActiveContact() {
     if (!_isRunning || _activeIndex < 0) return;
-    _countdownTimer?.cancel();
     final contact = _chain[_activeIndex];
-    setState(() {
-      _statuses[_activeIndex] = RelayStatus.confirmed;
-      _isRunning = false;
-      _isCompleted = true;
-      _addLog('Confirmed: ${contact.name} acknowledged the emergency alert.');
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Communication confirmed by ${contact.name}'),
-        behavior: SnackBarBehavior.floating,
+    bool received = true;
+    bool understood = false;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          icon: const Icon(Icons.mark_email_read_outlined),
+          title: Text('Confirm for ${contact.name}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: received,
+                onChanged: (v) => setDialogState(() => received = v ?? false),
+                title: const Text('Received emergency message'),
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: understood,
+                onChanged: (v) => setDialogState(() => understood = v ?? false),
+                title: const Text('Understood message & next steps'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: (received && understood)
+                  ? () {
+                      Navigator.of(dialogContext).pop();
+                      _countdownTimer?.cancel();
+                      setState(() {
+                        _statuses[_activeIndex] = RelayStatus.confirmed;
+                        _isRunning = false;
+                        _isCompleted = true;
+                        _addLog(
+                          'Confirmed: ${contact.name} received and understood the emergency message.',
+                        );
+                      });
+                      ScaffoldMessenger.of(this.context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            '${contact.name} confirmed message received & understood',
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    }
+                  : null,
+              child: const Text('Confirm'),
+            ),
+          ],
+        ),
       ),
     );
   }
