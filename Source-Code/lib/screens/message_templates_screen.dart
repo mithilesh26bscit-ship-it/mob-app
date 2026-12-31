@@ -1,6 +1,17 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+enum MessageLanguage {
+  english('English'),
+  tamil('தமிழ் (Tamil)'),
+  hindi('हिन्दी (Hindi)'),
+  spanish('Español (Spanish)');
+
+  const MessageLanguage(this.label);
+
+  final String label;
+}
+
 class EmergencyTemplate {
   const EmergencyTemplate({
     required this.id,
@@ -35,6 +46,55 @@ class MessageTemplatesScreen extends StatefulWidget {
 }
 
 class _MessageTemplatesScreenState extends State<MessageTemplatesScreen> {
+  MessageLanguage _selectedLanguage = MessageLanguage.english;
+
+  static const _localizedMessages = <MessageLanguage, Map<String, String>>{
+    MessageLanguage.tamil: {
+      'medical':
+          'மருத்துவ அவசரநிலை: எனக்கு உடனடி மருத்துவ உதவி தேவை. தயவுசெய்து அவசர சேவைகளைத் தொடர்பு கொண்டு இந்தச் செய்தியைப் பெற்றதை உறுதிப்படுத்தவும்.',
+      'disaster':
+          'இயற்கை பேரிடர் எச்சரிக்கை: எனது பகுதியில் கடுமையான வானிலை/பேரிடர் நிலவுகிறது. நான் பாதுகாப்பு வழிமுறைகளைப் பின்பற்றுகிறேன்.',
+      'evacuation':
+          'வெளியேற்ற அறிவிப்பு: பாதுகாப்பிற்காக நாங்கள் தற்போதுள்ள இடத்தை விட்டு வெளியேறுகிறோம். தயவுசெய்து இதை உறுதிப்படுத்தவும்.',
+      'missing':
+          'காணாமல் போன நபர் எச்சரிக்கை: குடும்ப/குழு உறுப்பினரை தொடர்பு கொள்ள முடியவில்லை. தகவல் தெரிந்தால் உடனடியாகத் தெரிவிக்கவும்.',
+      'safety':
+          'குடும்ப பாதுகாப்பு தகவல்: நான் பாதுகாப்பாக உள்ளேன். உங்கள் நிலையை உறுதிப்படுத்திப் பதில் அனுப்பவும்.',
+    },
+    MessageLanguage.hindi: {
+      'medical':
+          'चिकित्सा आपातकाल: मुझे तुरंत चिकित्सा सहायता की आवश्यकता है। कृपया आपातकालीन सेवाओं से संपर्क करें और इस संदेश की पुष्टि करें।',
+      'disaster':
+          'प्राकृतिक आपदा चेतावनी: मेरे क्षेत्र में गंभीर मौसम/आपदा है। मैं सुरक्षा निर्देशों का पालन कर रहा/रही हूँ।',
+      'evacuation':
+          'निकासी सूचना: हम सुरक्षा के लिए वर्तमान स्थान से निकल रहे हैं। कृपया इस संदेश को स्वीकार करें।',
+      'missing':
+          'लापता व्यक्ति चेतावनी: एक सदस्य से संपर्क नहीं हो पा रहा है। कोई जानकारी मिलने पर तुरंत सूचित करें।',
+      'safety':
+          'परिवार सुरक्षा जांच: मैं सुरक्षित हूँ। कृपया अपनी स्थिति बताकर इस संदेश की पुष्टि करें।',
+    },
+    MessageLanguage.spanish: {
+      'medical':
+          'EMERGENCIA MÉDICA: Necesito asistencia médica inmediata. Por favor contacte a los servicios de emergencia y confirme este mensaje.',
+      'disaster':
+          'ALERTA DE DESASTRE NATURAL: Condiciones severas afectan mi área. Estoy siguiendo las instrucciones de seguridad.',
+      'evacuation':
+          'AVISO DE EVACUACIÓN: Estamos evacuando nuestra ubicación actual por seguridad. Por favor confirme este mensaje.',
+      'missing':
+          'ALERTA DE PERSONA DESAPARECIDA: No podemos localizar a un miembro del grupo. Avise de inmediato si tiene información.',
+      'safety':
+          'VERIFICACIÓN DE SEGURIDAD FAMILIAR: Estoy a salvo. Por favor responda confirmando que recibió y entendió este mensaje.',
+    },
+  };
+
+  String _messageFor(EmergencyTemplate template) {
+    if (_selectedLanguage == MessageLanguage.english) {
+      return template.message;
+    }
+    return _localizedMessages[_selectedLanguage]?[template.id] ??
+        template.message;
+  }
+
   List<EmergencyTemplate> _templates = const [
     EmergencyTemplate(
       id: 'medical',
@@ -79,11 +139,13 @@ class _MessageTemplatesScreenState extends State<MessageTemplatesScreen> {
   ];
 
   Future<void> _copyMessage(EmergencyTemplate template) async {
-    await Clipboard.setData(ClipboardData(text: template.message));
+    await Clipboard.setData(ClipboardData(text: _messageFor(template)));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('"${template.title}" template copied to clipboard'),
+        content: Text(
+          '"${template.title}" (${_selectedLanguage.label}) copied to clipboard',
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -151,74 +213,101 @@ class _MessageTemplatesScreenState extends State<MessageTemplatesScreen> {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: ListView.separated(
-          padding: const EdgeInsets.all(16),
-          itemCount: _templates.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
-          itemBuilder: (context, index) {
-            final template = _templates[index];
-            return Card(
-              color: colorScheme.surfaceContainerLow,
-              child: Padding(
+        child: Column(
+          children: [
+            SizedBox(
+              height: 52,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                children: MessageLanguage.values.map((lang) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(lang.label),
+                      selected: _selectedLanguage == lang,
+                      onSelected: (_) =>
+                          setState(() => _selectedLanguage = lang),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            Expanded(
+              child: ListView.separated(
                 padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          backgroundColor:
-                              template.color.withValues(alpha: 0.14),
-                          child: Icon(template.icon, color: template.color),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            template.title,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
+                itemCount: _templates.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final template = _templates[index];
+                  return Card(
+                    color: colorScheme.surfaceContainerLow,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                backgroundColor:
+                                    template.color.withValues(alpha: 0.14),
+                                child:
+                                    Icon(template.icon, color: template.color),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  template.title,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Edit template',
+                                icon: const Icon(Icons.edit_outlined),
+                                onPressed: () => _editTemplate(template),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _messageFor(template),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
-                        ),
-                        IconButton(
-                          tooltip: 'Edit template',
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () => _editTemplate(template),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      template.message,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => _copyMessage(template),
+                                  icon:
+                                      const Icon(Icons.copy_outlined, size: 18),
+                                  label: const Text('Copy'),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: FilledButton.icon(
+                                  onPressed: () => _sendAlert(template),
+                                  icon:
+                                      const Icon(Icons.send_outlined, size: 18),
+                                  label: const Text('Use Template'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => _copyMessage(template),
-                            icon: const Icon(Icons.copy_outlined, size: 18),
-                            label: const Text('Copy'),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: FilledButton.icon(
-                            onPressed: () => _sendAlert(template),
-                            icon: const Icon(Icons.send_outlined, size: 18),
-                            label: const Text('Use Template'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );
