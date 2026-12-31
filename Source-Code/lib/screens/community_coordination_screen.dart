@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'community_tree_screen.dart';
+
 enum AlertPriority {
   critical('Critical', Color(0xFFC62828), Icons.priority_high),
   high('High', Color(0xFFEF6C00), Icons.warning_amber_rounded),
@@ -142,6 +144,21 @@ class _CommunityCoordinationScreenState
                       : 'Toggle on to assist your neighborhood during alerts.',
                 ),
               ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CommunityTreeScreen(),
+                  ),
+                );
+              },
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              icon: const Icon(Icons.groups_outlined),
+              label: const Text('Manage Community Household Tree'),
             ),
             const SizedBox(height: 16),
             Text(
