@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'email_verification_screen.dart';
+
 enum UserRole {
   individual('Individual', Icons.person_outline),
   familyCoordinator('Family Coordinator', Icons.family_restroom_outlined),
@@ -69,7 +71,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
 
     if (widget.onRegisterSuccess != null) {
-      widget.onRegisterSuccess!();
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => EmailVerificationScreen(
+            email: _emailController.text.trim(),
+            onVerified: () {
+              Navigator.of(context).pop();
+              widget.onRegisterSuccess!();
+            },
+          ),
+        ),
+      );
     } else {
       Navigator.of(context).pop();
     }
