@@ -10,18 +10,36 @@ class FamilyMember {
     required this.name,
     required this.phone,
     required this.relation,
+    this.assignedContact = '',
   });
 
   final String id;
   final String name;
   final String phone;
   final String relation;
+  final String assignedContact;
+
+  FamilyMember copyWith({
+    String? name,
+    String? phone,
+    String? relation,
+    String? assignedContact,
+  }) {
+    return FamilyMember(
+      id: id,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      relation: relation ?? this.relation,
+      assignedContact: assignedContact ?? this.assignedContact,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
         'phone': phone,
         'relation': relation,
+        'assignedContact': assignedContact,
       };
 
   factory FamilyMember.fromJson(Map<String, dynamic> json) {
@@ -31,6 +49,7 @@ class FamilyMember {
       name: json['name'] as String? ?? '',
       phone: json['phone'] as String? ?? '',
       relation: json['relation'] as String? ?? '',
+      assignedContact: json['assignedContact'] as String? ?? '',
     );
   }
 }
@@ -298,6 +317,105 @@ class _FamilyNetworkScreenState extends State<FamilyNetworkScreen> {
     _saveGroups();
   }
 
+  void _showAssignContactDialog(FamilyGroup group, FamilyMember member) {
+    final controller = TextEditingController(text: member.assignedContact);
+    final otherMembers = group.members.where((m) => m.id != member.id).toList();
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Assign Contact for ${member.name}'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Choose who should reach out to ${member.name} during an emergency.',
+                style: Theme.of(dialogContext).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Assigned Person',
+                  hintText: 'Enter name or pick below',
+                  prefixIcon: Icon(Icons.assignment_ind_outlined),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              if (otherMembers.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: otherMembers
+                      .map(
+                        (other) => ActionChip(
+                          avatar: const Icon(Icons.person_outline, size: 16),
+                          label: Text(other.name),
+                          onPressed: () {
+                            controller.text = other.name;
+                          },
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          if (member.assignedContact.isNotEmpty)
+            TextButton(
+              onPressed: () {
+                _updateMemberAssignment(group, member, '');
+                Navigator.of(dialogContext).pop();
+              },
+              child: const Text('Clear'),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              _updateMemberAssignment(group, member, controller.text.trim());
+              Navigator.of(dialogContext).pop();
+            },
+            child: const Text('Assign'),
+          ),
+        ],
+      ),
+    ).then((_) => controller.dispose());
+  }
+
+  void _updateMemberAssignment(
+    FamilyGroup group,
+    FamilyMember member,
+    String assignedContact,
+  ) {
+    setState(() {
+      _groups = _groups
+          .map(
+            (g) => g.id == group.id
+                ? g.copyWith(
+                    members: g.members
+                        .map(
+                          (m) => m.id == member.id
+                              ? m.copyWith(assignedContact: assignedContact)
+                              : m,
+                        )
+                        .toList(),
+                  )
+                : g,
+          )
+          .toList();
+    });
+    _saveGroups();
+  }
+
   void _contactMember(FamilyMember member, String action) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -438,12 +556,44 @@ class _FamilyNetworkScreenState extends State<FamilyNetworkScreen> {
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
-                                      subtitle: Text(
-                                        '${member.relation} • ${member.phone}',
+                                      subtitle: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            '${member.relation} • ${member.phone}',
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            member.assignedContact.isEmpty
+                                                ? 'Assigned contact: Unassigned'
+                                                : 'Assigned to: ${member.assignedContact}',
+                                            style: theme.textTheme.labelSmall
+                                                ?.copyWith(
+                                              color:
+                                                  member.assignedContact.isEmpty
+                                                      ? colorScheme
+                                                          .onSurfaceVariant
+                                                      : colorScheme.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                       trailing: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
+                                          IconButton(
+                                            tooltip: 'Assign contact',
+                                            icon: const Icon(
+                                              Icons.assignment_ind_outlined,
+                                            ),
+                                            onPressed: () =>
+                                                _showAssignContactDialog(
+                                              group,
+                                              member,
+                                            ),
+                                          ),
                                           IconButton(
                                             tooltip: 'Call member',
                                             icon: const Icon(
