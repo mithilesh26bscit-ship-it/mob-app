@@ -23,6 +23,25 @@ enum ContactCategory {
   }
 }
 
+enum CommunicationResponsibility {
+  unassigned('Unassigned', Icons.remove_circle_outline),
+  primary('Primary', Icons.looks_one_outlined),
+  secondary('Secondary', Icons.looks_two_outlined),
+  backup('Backup', Icons.looks_3_outlined);
+
+  const CommunicationResponsibility(this.label, this.icon);
+
+  final String label;
+  final IconData icon;
+
+  static CommunicationResponsibility fromName(String? name) {
+    return CommunicationResponsibility.values.firstWhere(
+      (r) => r.name == name,
+      orElse: () => CommunicationResponsibility.unassigned,
+    );
+  }
+}
+
 class EmergencyContact {
   const EmergencyContact({
     required this.id,
@@ -30,6 +49,7 @@ class EmergencyContact {
     required this.phone,
     required this.relation,
     required this.category,
+    this.responsibility = CommunicationResponsibility.unassigned,
   });
 
   final String id;
@@ -37,12 +57,14 @@ class EmergencyContact {
   final String phone;
   final String relation;
   final ContactCategory category;
+  final CommunicationResponsibility responsibility;
 
   EmergencyContact copyWith({
     String? name,
     String? phone,
     String? relation,
     ContactCategory? category,
+    CommunicationResponsibility? responsibility,
   }) {
     return EmergencyContact(
       id: id,
@@ -50,6 +72,7 @@ class EmergencyContact {
       phone: phone ?? this.phone,
       relation: relation ?? this.relation,
       category: category ?? this.category,
+      responsibility: responsibility ?? this.responsibility,
     );
   }
 
@@ -59,6 +82,7 @@ class EmergencyContact {
         'phone': phone,
         'relation': relation,
         'category': category.name,
+        'responsibility': responsibility.name,
       };
 
   factory EmergencyContact.fromJson(Map<String, dynamic> json) {
@@ -69,6 +93,9 @@ class EmergencyContact {
       phone: json['phone'] as String? ?? '',
       relation: json['relation'] as String? ?? '',
       category: ContactCategory.fromName(json['category'] as String?),
+      responsibility: CommunicationResponsibility.fromName(
+        json['responsibility'] as String?,
+      ),
     );
   }
 }
@@ -144,6 +171,8 @@ class _ContactsScreenState extends State<ContactsScreen> {
     final relationController =
         TextEditingController(text: existing?.relation ?? '');
     ContactCategory category = existing?.category ?? ContactCategory.family;
+    CommunicationResponsibility responsibility =
+        existing?.responsibility ?? CommunicationResponsibility.unassigned;
 
     showDialog<void>(
       context: context,
@@ -226,6 +255,35 @@ class _ContactsScreenState extends State<ContactsScreen> {
                       }
                     },
                   ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<CommunicationResponsibility>(
+                    initialValue: responsibility,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Communication Responsibility',
+                      prefixIcon: Icon(Icons.account_tree_outlined),
+                      border: OutlineInputBorder(),
+                    ),
+                    items: CommunicationResponsibility.values
+                        .map(
+                          (resp) => DropdownMenuItem<CommunicationResponsibility>(
+                            value: resp,
+                            child: Row(
+                              children: [
+                                Icon(resp.icon, size: 18),
+                                const SizedBox(width: 8),
+                                Text(resp.label),
+                              ],
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setDialogState(() => responsibility = value);
+                      }
+                    },
+                  ),
                 ],
               ),
             ),
@@ -245,6 +303,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                     phone: phoneController.text.trim(),
                     relation: relationController.text.trim(),
                     category: category,
+                    responsibility: responsibility,
                   );
                   setState(() => _contacts = [newContact, ..._contacts]);
                 } else {
@@ -253,6 +312,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                     phone: phoneController.text.trim(),
                     relation: relationController.text.trim(),
                     category: category,
+                    responsibility: responsibility,
                   );
                   setState(() {
                     _contacts = _contacts
@@ -440,13 +500,34 @@ class _ContactsScreenState extends State<ContactsScreen> {
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  subtitle: Text(
-                                    [
-                                      contact.category.label,
-                                      if (contact.relation.isNotEmpty)
-                                        contact.relation,
-                                      contact.phone,
-                                    ].join(' • '),
+                                  subtitle: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        [
+                                          contact.category.label,
+                                          if (contact.relation.isNotEmpty)
+                                            contact.relation,
+                                          contact.phone,
+                                        ].join(' • '),
+                                      ),
+                                      if (contact.responsibility !=
+                                          CommunicationResponsibility
+                                              .unassigned) ...[
+                                        const SizedBox(height: 6),
+                                        Chip(
+                                          visualDensity: VisualDensity.compact,
+                                          avatar: Icon(
+                                            contact.responsibility.icon,
+                                            size: 16,
+                                          ),
+                                          label: Text(
+                                            contact.responsibility.label,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                   trailing: Row(
                                     mainAxisSize: MainAxisSize.min,
