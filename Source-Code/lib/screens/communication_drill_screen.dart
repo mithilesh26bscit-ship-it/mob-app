@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'drill_report_screen.dart';
+
 class CommunicationDrillScreen extends StatefulWidget {
   const CommunicationDrillScreen({super.key});
 
@@ -114,6 +116,19 @@ class _CommunicationDrillScreenState extends State<CommunicationDrillScreen> {
       appBar: AppBar(
         title: const Text('Communication Drill'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Performance Report',
+            icon: const Icon(Icons.assessment_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const DrillReportScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: SafeArea(
         child: ListView(
