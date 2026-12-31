@@ -7,6 +7,7 @@ import 'contacts_screen.dart';
 import 'emergency_activation_screen.dart';
 import 'emergency_broadcast_screen.dart';
 import 'emergency_card_screen.dart';
+import 'escalation_rules_screen.dart';
 import 'family_network_screen.dart';
 import 'message_templates_screen.dart';
 import 'smart_relay_screen.dart';
@@ -750,6 +751,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.campaign_outlined),
                         label: const Text('Emergency Broadcast'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const EscalationRulesScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.alt_route_outlined),
+                        label: const Text('No-Response Escalation Rules'),
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
