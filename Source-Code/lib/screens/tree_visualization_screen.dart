@@ -6,7 +6,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'communication_tree_screen.dart';
 
 class TreeVisualizationScreen extends StatefulWidget {
-  const TreeVisualizationScreen({super.key});
+  const TreeVisualizationScreen({
+    super.key,
+    this.storageKey = 'comm_tree_nodes_v1_family',
+    this.title = 'Network Tree Diagram',
+  });
+
+  final String storageKey;
+  final String title;
 
   @override
   State<TreeVisualizationScreen> createState() =>
@@ -14,8 +21,6 @@ class TreeVisualizationScreen extends StatefulWidget {
 }
 
 class _TreeVisualizationScreenState extends State<TreeVisualizationScreen> {
-  static const _storageKey = 'comm_tree_nodes_v1';
-
   List<TreeContactNode> _nodes = [];
   bool _isLoading = true;
 
@@ -27,7 +32,7 @@ class _TreeVisualizationScreenState extends State<TreeVisualizationScreen> {
 
   Future<void> _loadNodes() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_storageKey);
+    final raw = prefs.getString(widget.storageKey);
     List<TreeContactNode> loaded = [];
 
     if (raw != null && raw.isNotEmpty) {
@@ -181,7 +186,7 @@ class _TreeVisualizationScreenState extends State<TreeVisualizationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Network Tree Diagram'),
+        title: Text(widget.title),
         centerTitle: true,
       ),
       body: _isLoading

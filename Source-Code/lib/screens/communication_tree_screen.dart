@@ -5,6 +5,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'tree_visualization_screen.dart';
 
+enum TreeCategory {
+  family('Family', Icons.family_restroom_outlined),
+  workplace('Workplace', Icons.work_outline),
+  school('School', Icons.school_outlined),
+  community('Community', Icons.groups_outlined);
+
+  const TreeCategory(this.label, this.icon);
+
+  final String label;
+  final IconData icon;
+
+  String get storageKey => 'comm_tree_nodes_v1_$name';
+}
+
 class TreeContactNode {
   const TreeContactNode({
     required this.id,
@@ -63,26 +77,7 @@ class CommunicationTreeScreen extends StatefulWidget {
 }
 
 class _CommunicationTreeScreenState extends State<CommunicationTreeScreen> {
-  static const _storageKey = 'comm_tree_nodes_v1';
-
-  static const _tierMeta = <int, ({String title, String subtitle, IconData icon})>{
-    1: (
-      title: 'Tier 1 — Primary Contacts',
-      subtitle: 'Notified immediately first',
-      icon: Icons.priority_high,
-    ),
-    2: (
-      title: 'Tier 2 — Backup Contacts',
-      subtitle: 'Notified if Tier 1 is unreachable',
-      icon: Icons.support_agent_outlined,
-    ),
-    3: (
-      title: 'Tier 3 — Community / Organization',
-      subtitle: 'Escalated for broader assistance',
-      icon: Icons.groups_outlined,
-    ),
-  };
-
+  TreeCategory _selectedCategory = TreeCategory.family;
   List<TreeContactNode> _nodes = [];
   bool _isLoading = true;
 
@@ -93,8 +88,9 @@ class _CommunicationTreeScreenState extends State<CommunicationTreeScreen> {
   }
 
   Future<void> _loadNodes() async {
+    setState(() => _isLoading = true);
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_storageKey);
+    final raw = prefs.getString(_selectedCategory.storageKey);
     List<TreeContactNode> loaded = [];
 
     if (raw != null && raw.isNotEmpty) {
@@ -141,10 +137,28 @@ class _CommunicationTreeScreenState extends State<CommunicationTreeScreen> {
     });
   }
 
+  static const _tierMeta = <int, ({String title, String subtitle, IconData icon})>{
+    1: (
+      title: 'Tier 1 — Primary Contacts',
+      subtitle: 'Notified immediately first',
+      icon: Icons.priority_high,
+    ),
+    2: (
+      title: 'Tier 2 — Backup Contacts',
+      subtitle: 'Notified if Tier 1 is unreachable',
+      icon: Icons.support_agent_outlined,
+    ),
+    3: (
+      title: 'Tier 3 — Community / Organization',
+      subtitle: 'Escalated for broader assistance',
+      icon: Icons.groups_outlined,
+    ),
+  };
+
   Future<void> _saveNodes() async {
     final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(_nodes.map((n) => n.toJson()).toList());
-    await prefs.setString(_storageKey, encoded);
+    await prefs.setString(_selectedCategory.storageKey, encoded);
   }
 
   void _moveNodeToTier(TreeContactNode node, int newTier) {
@@ -298,7 +312,10 @@ class _CommunicationTreeScreenState extends State<CommunicationTreeScreen> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => const TreeVisualizationScreen(),
+                  builder: (_) => TreeVisualizationScreen(
+                    storageKey: _selectedCategory.storageKey,
+                    title: '${_selectedCategory.label} Tree Diagram',
+                  ),
                 ),
               );
             },
@@ -316,6 +333,28 @@ class _CommunicationTreeScreenState extends State<CommunicationTreeScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 children: [
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: TreeCategory.values.map((category) {
+                        final isSelected = category == _selectedCategory;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            avatar: Icon(category.icon, size: 18),
+                            label: Text(category.label),
+                            selected: isSelected,
+                            onSelected: (_) {
+                              if (isSelected) return;
+                              setState(() => _selectedCategory = category);
+                              _loadNodes();
+                            },
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   Card(
                     color: colorScheme.primaryContainer,
                     child: Padding(
