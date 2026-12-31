@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'community_tree_screen.dart';
+import 'meeting_points_screen.dart';
 import 'organization_network_screen.dart';
 import 'school_network_screen.dart';
 
@@ -191,6 +192,21 @@ class _CommunityCoordinationScreenState
               ),
               icon: const Icon(Icons.corporate_fare_outlined),
               label: const Text('Organization Emergency Network'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const MeetingPointsScreen(),
+                  ),
+                );
+              },
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              icon: const Icon(Icons.location_on_outlined),
+              label: const Text('Emergency Meeting Points'),
             ),
             const SizedBox(height: 16),
             Text(
