@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'tree_visualization_screen.dart';
+
 class TreeContactNode {
   const TreeContactNode({
     required this.id,
@@ -289,6 +291,19 @@ class _CommunicationTreeScreenState extends State<CommunicationTreeScreen> {
       appBar: AppBar(
         title: const Text('Communication Tree'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Interactive Tree Diagram',
+            icon: const Icon(Icons.account_tree),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const TreeVisualizationScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddContactDialog,
