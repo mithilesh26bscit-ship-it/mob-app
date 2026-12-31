@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'communication_tree_screen.dart';
+import 'contacts_screen.dart';
 import 'emergency_card_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -517,6 +518,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.account_tree_outlined),
                         label: const Text('Communication Tree Builder'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const ContactsScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.contacts_outlined),
+                        label: const Text('Manage Emergency Contacts'),
                       ),
                     ],
                   ),
