@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'bottleneck_detection_screen.dart';
 import 'communication_status_screen.dart';
 import 'communication_tree_screen.dart';
 import 'contacts_screen.dart';
@@ -766,6 +767,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         icon: const Icon(Icons.alt_route_outlined),
                         label: const Text('No-Response Escalation Rules'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const BottleneckDetectionScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                        icon: const Icon(Icons.troubleshoot_outlined),
+                        label: const Text('Bottleneck Detection'),
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
